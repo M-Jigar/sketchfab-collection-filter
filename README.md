@@ -29,22 +29,6 @@ Adds real-time filtering to any Sketchfab user's collections page, and smart aut
 
 ---
 
-## Publish to Chrome Web Store
-
-1. Zip this entire folder
-2. Go to https://chrome.google.com/webstore/devconsole
-3. Pay the one-time $5 developer fee
-4. Click **New Item** → upload the zip
-5. Fill in the store listing:
-   - **Name:** Sketchfab Collection Filter
-   - **Short description:** Filter your Sketchfab collections instantly by name. Also adds smart autocomplete to the Add to Collection popup.
-   - **Category:** Productivity
-   - **Screenshots:** Before/after of the collections page filter, and the popup autocomplete
-   - **Privacy policy URL:** host `privacy-policy.html` on GitHub Pages or Google Sites and paste the URL
-6. Submit for review (usually 1–3 business days)
-
----
-
 ## Privacy
 
 This extension collects no data. See `privacy-policy.html` for full details.
