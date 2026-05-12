@@ -1,0 +1,140 @@
+/* Sketchfab Collection Search - search.css */
+
+#sfcs-wrapper {
+  width: 100%;
+  margin: 0 0 24px 0;
+  box-sizing: border-box;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+#sfcs-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  max-width: 480px;
+  background: #fff;
+  border: 1px solid #e0e0e0;
+  border-radius: 4px;
+  height: 40px;
+  box-sizing: border-box;
+}
+
+/* The search icon on the left — purely visual, not interactive */
+#sfcs-row::before {
+  content: "";
+  display: block;
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  margin-left: 12px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23999' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cline x1='21' y1='21' x2='16.65' y2='16.65'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-size: contain;
+  pointer-events: none;
+}
+
+#sfcs-input {
+  flex: 1;
+  height: 100%;
+  padding: 0 36px 0 10px;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: #333;
+  font-size: 14px;
+  font-family: inherit;
+  box-sizing: border-box;
+  caret-color: #333;
+}
+
+#sfcs-input::placeholder {
+  color: #999;
+  font-size: 14px;
+}
+
+#sfcs-row:focus-within {
+  border-color: #1caad9;
+  box-shadow: 0 0 0 2px rgba(28, 170, 217, 0.15);
+}
+
+#sfcs-clear {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  color: #999;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 4px 5px;
+  border-radius: 4px;
+  transition: color 0.15s ease;
+}
+
+#sfcs-clear:hover {
+  color: #333;
+}
+
+#sfcs-status {
+  margin-top: 6px;
+  font-size: 12px;
+  color: #999;
+  padding-left: 2px;
+  min-height: 16px;
+}
+
+/* Possible Collections section inside the Add to Collection popup */
+#sfcs-popup-section .c-add-to-collection-popup__list-title {
+  color: #1caad9;
+}
+
+/* Autocomplete dropdown in the Add to Collection popup */
+#sfcs-suggestions {
+  background: #fff;
+  border: 1px solid #d0d0d0;
+  border-top: 1px solid #eee;
+  border-radius: 0 0 4px 4px;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+  overflow: hidden;
+}
+
+.sfcs-suggestion-label {
+  padding: 6px 14px 4px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #bbb;
+}
+
+.sfcs-suggestion-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 14px;
+  cursor: pointer;
+  transition: background 0.1s ease;
+  gap: 12px;
+}
+
+.sfcs-suggestion-row:hover {
+  background: #f5f5f5;
+}
+
+.sfcs-suggestion-name {
+  font-size: 14px;
+  color: #333;
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sfcs-suggestion-count {
+  font-size: 12px;
+  color: #bbb;
+  flex-shrink: 0;
+}
