@@ -12,16 +12,17 @@
   let suppressSuggestions = false; // prevents dropdown reappearing after selection
 
   // =====================================================================
-  // PART 1 — COLLECTIONS PAGE SEARCH BAR
+  // PART 1 — LIST PAGE SEARCH BAR
+  // Works on any page that has the grid-of-cards pattern: a profile's
+  // Models tab, Collections tab, Likes tab, or the models list inside a
+  // single collection. We no longer check the URL — we just look for the
+  // grid itself, wherever it shows up.
   // =====================================================================
 
   let statusText = null;
+  let searchInputEl = null;
   let allLoaded = false;
   let currentQuery = "";
-
-  function isCollectionsPage() {
-    return /sketchfab\.com\/[^/]+\/(collections|subscriptions)$/.test(location.href);
-  }
 
   function getGrid() {
     const grid = document.querySelector(".c-grid__items.items");
@@ -48,17 +49,27 @@
     });
   }
 
-  function loadAllCollections(onComplete) {
+  // Lock the search box while items are still loading, so people don't
+  // search a partial list and think results are missing.
+  function setLoadingLocked(locked) {
+    if (searchInputEl) searchInputEl.disabled = locked;
+    if (statusText) statusText.classList.toggle("sfcs-loading", locked);
+  }
+
+  function loadAllItems(onComplete) {
     if (allLoaded) { onComplete(); return; }
-    updateStatus("Loading all collections...");
+    setLoadingLocked(true);
+    updateStatus(`Loading all items… (${getCards().length} loaded so far)`);
     function clickNext() {
       if (!document.getElementById("sfcs-wrapper")) return;
       const btn = getPageLoadMoreButton();
       if (btn) {
         btn.click();
+        updateStatus(`Loading all items… (${getCards().length} loaded so far)`);
         setTimeout(clickNext, LOAD_MORE_INTERVAL);
       } else {
         allLoaded = true;
+        setLoadingLocked(false);
         onComplete();
       }
     }
@@ -75,7 +86,7 @@
       card.style.display = show ? "" : "none";
       if (show) visible++;
     });
-    if (q === "") updateStatus(`${cards.length} collections`);
+    if (q === "") updateStatus(`${cards.length} items — ready to search`);
     else if (visible === 0) updateStatus(`No results for "${query}"`);
     else updateStatus(`${visible} of ${cards.length} match`);
   }
@@ -101,10 +112,12 @@
     const input = document.createElement("input");
     input.type = "text";
     input.id = "sfcs-input";
-    input.placeholder = "Search collections...";
+    input.placeholder = "Search items...";
     input.autocomplete = "off";
     input.spellcheck = false;
     input.value = currentQuery;
+    input.disabled = !allLoaded;
+    searchInputEl = input;
 
     const clearBtn = document.createElement("button");
     clearBtn.id = "sfcs-clear";
@@ -114,7 +127,10 @@
 
     statusText = document.createElement("div");
     statusText.id = "sfcs-status";
-    statusText.textContent = allLoaded ? `${getCards().length} collections` : "Loading all collections...";
+    statusText.classList.toggle("sfcs-loading", !allLoaded);
+    statusText.textContent = allLoaded
+      ? `${getCards().length} items — ready to search`
+      : `Loading all items… (${getCards().length} loaded so far)`;
 
     row.appendChild(input);
     row.appendChild(clearBtn);
@@ -160,16 +176,19 @@
     observer.observe(document.body, { childList: true, subtree: true });
   }
 
-  function initCollectionsPage() {
+  function initListPage() {
+    let attempts = 0;
     function waitAndInject() {
+      // Give up after ~15s if no grid ever shows up (e.g. this page has no list).
+      if (attempts++ > 50) return;
       const grid = getGrid();
       if (grid) {
         const didInject = injectSearchBar(grid);
         if (didInject) {
           startSurvivalWatcher();
-          loadAllCollections(() => {
+          loadAllItems(() => {
             const total = getCards().length;
-            updateStatus(`${total} collections`);
+            updateStatus(`${total} items — ready to search`);
             if (currentQuery) filterCards(currentQuery);
           });
         }
@@ -178,6 +197,26 @@
       }
     }
     waitAndInject();
+  }
+
+  // Sketchfab switches between tabs (Models / Collections / Likes) without
+  // a full page reload. Watch the URL and reset everything when it changes,
+  // so the search bar re-attaches to whatever new list just appeared.
+  function watchForNavigation() {
+    let lastUrl = location.href;
+    setInterval(() => {
+      if (location.href === lastUrl) return;
+      lastUrl = location.href;
+
+      const oldWrapper = document.getElementById("sfcs-wrapper");
+      if (oldWrapper) oldWrapper.remove();
+      statusText = null;
+      searchInputEl = null;
+      allLoaded = false;
+      currentQuery = "";
+
+      setTimeout(initListPage, 400); // let the new tab's content render first
+    }, 500);
   }
 
   // =====================================================================
@@ -377,9 +416,8 @@
   // =====================================================================
   function init() {
     watchForPopup();
-    if (isCollectionsPage()) {
-      initCollectionsPage();
-    }
+    initListPage();
+    watchForNavigation();
   }
 
   init();

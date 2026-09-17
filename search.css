@@ -53,6 +53,12 @@
   font-size: 14px;
 }
 
+#sfcs-input:disabled {
+  cursor: not-allowed;
+  background: #fafafa;
+  color: #bbb;
+}
+
 #sfcs-row:focus-within {
   border-color: #1caad9;
   box-shadow: 0 0 0 2px rgba(28, 170, 217, 0.15);
@@ -84,6 +90,17 @@
   color: #999;
   padding-left: 2px;
   min-height: 16px;
+}
+
+/* Shown while items are still auto-loading and the input is locked */
+#sfcs-status.sfcs-loading {
+  color: #1caad9;
+  animation: sfcs-pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes sfcs-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
 }
 
 /* Possible Collections section inside the Add to Collection popup */
